@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="zh-TW"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安安短影音</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <!-- 社群分享預覽圖片卡片設定 -->
+    <meta property="og:title" content="安安短影音">
+    <meta property="og:description" content="歡迎搜尋安安短影音🫶🏻">
+    <meta property="og:image" content="https://ananshopee.github.io/anan-video-shopee/og-cover.jpg">
+    <meta property="og:type" content="website">
+
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        /* 背景圖設定 (1.webp) */
+        body { 
+            background-image: url('1.webp'); 
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-color: #f6f7fb; 
+            margin: 0; 
+            padding: 15px; 
+        }
+
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            backdrop-filter: blur(5px);
+        }
+        
+        /* 電腦版預設橫向排版：Logo -> 搜尋 -> 推廣券 */
+        .header { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            gap: 12px; 
+            margin-bottom: 15px; 
+        }
+        .logo { 
+            font-size: 20px; 
+            font-weight: bold; 
+            color: #333; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            white-space: nowrap; 
+            flex-shrink: 0;
+        }
+        .logo-img { 
+            width: 28px; 
+            height: 28px; 
+            display: inline-block;
+            vertical-align: middle; 
+        }
+
+        /* 搜尋列 */
+        .search-bar { 
+            flex: 1; 
+            max-width: 500px; 
+            display: flex; 
+            margin: 0; 
+        }
+        .search-input { 
+            width: 100%; 
+            padding: 10px 16px; 
+            border: 2px solid #e2d5ff; 
+            border-radius: 25px; 
+            font-size: 15px; 
+            outline: none; 
+            transition: border 0.3s; 
+            background: #fff; 
+        }
+        .search-input:focus { border-color: #8c52ff; }
+
+        /* 右上角按鈕：安安推廣券 */
+        .header-btn { 
+            background-color: #fff3e6; 
+            color: #e65100; 
+            border: 1px solid #ffe0b2;
+            text-decoration: none; 
+            padding: 9px 16px; 
+            border-radius: 25px; 
+            font-size: 15px; 
+            font-weight: bold; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+            white-space: nowrap; 
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(230, 81, 0, 0.1);
+        }
+        .header-btn:hover { 
+            background-color: #ffe0b2; 
+            color: #bf360c;
+        }
+        
+        /* LINE 橫幅 */
+        .banner { background: #06c755; color: white; padding: 12px; border-radius: 12px; text-align: center; font-weight: bold; margin-bottom: 20px; text-decoration: none; display: block; box-shadow: 0 2px 8px rgba(6,199,85,0.2); }
+        
+        /* 卡片佈局：電腦版固定 4 欄 (4x4) */
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; min-height: 400px; }
+        .card { background: white; border-radius: 12px; padding: 16px; border: 1px solid #eef0f4; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        
+        /* 一般卡片標題：保持靠左對齊，垂直置中 */
+        .card-title { 
+            font-size: 14px; 
+            font-weight: bold; 
+            color: #333; 
+            line-height: 1.4; 
+            margin-bottom: 15px; 
+            height: 48px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-start; 
+            text-align: left; 
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* 專屬：指定標題強制左右與上下皆置中 */
+        .card-title.title-center { 
+            justify-content: center !important; 
+            text-align: center !important; 
+            display: flex !important;
+        }
+        
+        .card-btns { display: flex; gap: 8px; }
+        .btn-video { flex: 1.2; background: #8c52ff; color: white; border: none; border-radius: 8px; padding: 8px 0; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center; display: inline-block; }
+        .btn-video:hover { background: #7a40ed; }
+        .btn-copy { flex: 1; background: #ffffff; border: 1px solid #dcdfe6; border-radius: 8px; padding: 8px 0; font-size: 13px; font-weight: bold; color: #606266; cursor: pointer; }
+        .btn-copy:hover { background: #f4f5f7; }
+        
+        .loading { text-align: center; padding: 40px; color: #8c52ff; font-weight: bold; width: 100%; grid-column: 1 / -1; }
+        
+        /* 頁尾與分頁樣式 */
+        .footer-container {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .footer-info { color: #666; font-size: 13px; font-weight: 500; }
+        
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 6px;
+            border: 1px solid #e0e0e0;
+            background: #fff;
+            color: #555;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .page-btn:hover { border-color: #8c52ff; color: #8c52ff; }
+        .page-btn.active {
+            background: #8c52ff;
+            color: #fff;
+            border-color: #8c52ff;
+            font-weight: bold;
+        }
+        .page-btn.disabled {
+            color: #ccc;
+            border-color: #eee;
+            cursor: not-allowed;
+            background: #f9f9f9;
+        }
+        .page-dots { color: #999; padding: 0 4px; }
+
+        /* 手機版專屬樣式 */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: repeat(2, 1fr); } /* 中型螢幕 2 欄 */
+        }
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .container { padding: 12px; }
+            .grid { grid-template-columns: 1fr; } /* 手機版 1 欄 */
+            
+            .header { 
+                flex-wrap: wrap; 
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .logo { 
+                width: 100%; 
+                justify-content: center; 
+                font-size: 22px; 
+                order: 1; 
+                margin-bottom: 2px;
+            }
+            
+            .search-bar { 
+                order: 2; 
+                flex: 1; 
+                max-width: none; 
+            }
+            .search-input { 
+                padding: 9px 12px; 
+                font-size: 14px; 
+            }
+            
+            .header-btn { 
+                order: 3; 
+                padding: 9px 12px; 
+                font-size: 14px; 
+            }
+        }
+    </style></head><body><div class="container">
+    <div class="header">
+        <div class="logo">
+            <!-- 已替換為橘色 Play 按鈕 SVG 圖示 -->
+            <svg class="logo-img" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="24" height="24" rx="6" fill="#FF5722"/>
+                <path d="M10 8L16 12L10 16V8Z" fill="white"/>
+            </svg>
+            <span>安安短影音</span>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 搜尋商品..." oninput="filterProducts()">
+        </div>
+
+        <a href="https://ananshopee.github.io/anan-shopee/?openExternalBrowser=1" target="_blank" class="header-btn">
+            🔗 安安推廣券
+        </a>
+    </div>
+
+    <a href="https://line.me/ti/g2/KoLIm1ezHEN3vMHDNsLCfnrx8ExqA0sZj0tW9A?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" class="banner">加入安安小草地享更多優惠</a>
+
+    <div class="grid" id="productGrid">
+        <div class="loading">⏳ 資料載入中...</div>
+    </div>
+
+    <div class="footer-container">
+        <div class="footer-info" id="countInfo">共 0 筆資料</div>
+        <div class="pagination" id="pagination"></div>
+    </div></div><script>
+    const SHEET_ID = '18raCRiR3B8Y82NgjWbtlmdLgyrfb_cICtcFuyAdhEiE';
+    const SHEET_JSON_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&_=${Date.now()}`;
+
+    const ITEMS_PER_PAGE = 16; // 4x4 每頁 16 筆
+    let products = [];
+    let currentFilteredProducts = [];
+    let currentPage = 1;
+
+    // 設定需要居中顯示的卡片標題清單
+    const centerTitles = ['安安短影音首頁', '聯繫安安陪你買'];
+
+    async function fetchProductsFromSheet() {
+        try {
+            const response = await fetch(SHEET_JSON_URL);
+            const rawText = await response.text();
+            
+            const jsonText = rawText.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/)[1];
+            const data = JSON.parse(jsonText);
+
+            const rows = data.table.rows;
+            products = [];
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                const title = row.c[0] ? row.c[0].v : '';
+                const videoUrl = row.c[1] ? row.c[1].v : '';
+                const productUrl = row.c[2] ? row.c[2].v : (videoUrl);
+
+                if (title && videoUrl) {
+                    products.push({
+                        title: String(title).trim(),
+                        videoUrl: String(videoUrl).trim(),
+                        productUrl: String(productUrl).trim()
+                    });
+                }
+            }
+
+            currentFilteredProducts = products;
+            renderPage(1);
+        } catch (error) {
+            console.error('載入失敗：', error);
+            document.getElementById('productGrid').innerHTML = '<div class="loading" style="color:red;">資料載入失敗，請確認試算表已開啟「知道連結的任何人」權限！</div>';
+        }
+    }
+
+    function renderPage(page) {
+        currentPage = page;
+        const totalItems = currentFilteredProducts.length;
+        const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+        if (currentPage < 1) currentPage = 1;
+        if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+        const start = (currentPage - 1) * ITEMS_PER_PAGE;
+        const end = start + ITEMS_PER_PAGE;
+        const pageData = currentFilteredProducts.slice(start, end);
+
+        renderGrid(pageData);
+        renderPagination(totalPages);
+        
+        document.getElementById('countInfo').innerText = `共 ${totalItems} 筆資料`;
+    }
+
+    function renderGrid(data) {
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = '';
+
+        if (data.length === 0) {
+            grid.innerHTML = '<div class="loading" style="color:#909399;">查無相關商品</div>';
+            return;
+        }
+
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            // 判斷標題是否在置中清單中
+            const centerClass = centerTitles.includes(item.title) ? 'title-center' : '';
+
+            card.innerHTML = `
+                <div class="card-title ${centerClass}">${item.title}</div>
+                <div class="card-btns">
+                    <a href="${item.videoUrl}" target="_blank" class="btn-video">🎬 前往短影音</a>
+                    <button class="btn-copy" onclick="copyText('${item.productUrl}')">📋 複製連結</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function renderPagination(totalPages) {
+        const paginationContainer = document.getElementById('pagination');
+        paginationContainer.innerHTML = '';
+
+        if (totalPages <= 1) return;
+
+        const prevBtn = document.createElement('button');
+        prevBtn.className = `page-btn ${currentPage === 1 ? 'disabled' : ''}`;
+        prevBtn.innerText = '‹';
+        prevBtn.onclick = () => { if (currentPage > 1) changePage(currentPage - 1); };
+        paginationContainer.appendChild(prevBtn);
+
+        const pages = getPageNumbers(currentPage, totalPages);
+        pages.forEach(p => {
+            if (p === '...') {
+                const dots = document.createElement('span');
+                dots.className = 'page-dots';
+                dots.innerText = '...';
+                paginationContainer.appendChild(dots);
+            } else {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `page-btn ${p === currentPage ? 'active' : ''}`;
+                pageBtn.innerText = p;
+                pageBtn.onclick = () => changePage(p);
+                paginationContainer.appendChild(pageBtn);
+            }
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = `page-btn ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextBtn.innerText = '›';
+        nextBtn.onclick = () => { if (currentPage < totalPages) changePage(currentPage + 1); };
+        paginationContainer.appendChild(nextBtn);
+    }
+
+    function getPageNumbers(current, total) {
+        if (total <= 7) {
+            return Array.from({ length: total }, (_, i) => i + 1);
+        }
+        
+        if (current <= 4) {
+            return [1, 2, 3, 4, 5, '...', total];
+        }
+        
+        if (current >= total - 3) {
+            return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+        }
+        
+        return [1, '...', current - 1, current, current + 1, '...', total];
+    }
+
+    function changePage(page) {
+        renderPage(page);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterProducts() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        currentFilteredProducts = products.filter(p => p.title.toLowerCase().includes(query));
+        renderPage(1);
+    }
+
+    function copyText(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('已複製短影音連結🫶🏻');
+        });
+    }
+
+    fetchProductsFromSheet();</script></body></html>
